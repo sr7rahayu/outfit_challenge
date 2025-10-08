@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Outfit Challenge</title>
+    <style>
+        /* --- General Styling --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #e9f5db; /* Light, friendly green background */
+            color: #333;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #4a7c59;
+            margin-bottom: 5px;
+        }
+
+        p {
+            color: #555;
+            max-width: 800px;
+        }
+        
+        /* --- Main Game Layout --- */
+        .game-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1400px;
+        }
+        
+        /* --- Wardrobe Styling --- */
+        .wardrobe {
+            background-color: #ffffff;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            flex-basis: 320px; /* Fixed width for the wardrobe */
+            height: 75vh; /* 75% of the viewport height */
+            overflow-y: auto; /* Enable scrolling */
+        }
+
+        .wardrobe h2 {
+            color: #4a7c59;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-top: 5px;
+        }
+        
+        .outfit-category {
+            margin-bottom: 20px;
+        }
+
+        .outfit-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .clothing-item {
+            width: 80px;
+            height: 80px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: grab;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: #f9f9f9;
+        }
+        
+        .clothing-item:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        /* --- Avatar Area Styling --- */
+        .avatar-area {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .avatar-container {
+            position: relative;
+            background-color: #ffffff;
+            border: 3px dashed #c8e6c9; /* Light green dashed border */
+            border-radius: 10px;
+            padding: 10px;
+            transition: border-color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .avatar-container.over {
+            border-color: #4caf50; /* Solid green border on drag over */
+        }
+        
+        .avatar-image {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Sizing the avatars */
+        #man-container { width: 220px; }
+        #woman-container { width: 200px; }
+        #boy-container { width: 160px; }
+        #girl-container { width: 150px; }
+
+        /* This is the slot where the new outfit image will appear */
+        .outfit-slot {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            pointer-events: none; /* Allows clicks to go through to the container */
+        }
+        
+        .avatar-container p {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #4a7c59;
+            margin: 10px 0 0 0;
+        }
+
+        /* --- Wrong Sign Styling --- */
+        .wrong-sign-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 60%; /* Relative to the container size */
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .wrong-sign-img.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>👨‍👩‍👧‍👦 Family Outfit Challenge</h1>
+    <p>Drag the outfits from the wardrobe and drop them on the correct family member. If it's a mismatch, you'll see a sign and hear a sound!</p>
+
+    <div class="game-container">
+        <div class="wardrobe">
+            <h2>Wardrobe</h2>
+
+            <div class="outfit-category">
+                <h3>Man's Outfits</h3>
+                <div class="outfit-grid">
+                    </div>
+            </div>
+
+            <div class="outfit-category">
+                <h3>Woman's Outfits</h3>
+                <div class="outfit-grid">
+                    </div>
+            </div>
+
+            <div class="outfit-category">
+                <h3>Boy's Outfits</h3>
+                <div class="outfit-grid">
+                    </div>
+            </div>
+
+            <div class="outfit-category">
+                <h3>Girl's Outfits</h3>
+                <div class="outfit-grid">
+                    </div>
+            </div>
+        </div>
+
+        <div class="avatar-area">
+            <div class="avatar-container" id="man-container" data-category="man">
+                <img src="man_avatar.png" alt="Man Avatar" class="avatar-image">
+                <div class="outfit-slot"></div>
+                <img src="wrong_sign.png" class="wrong-sign-img">
+                <p>Man</p>
+            </div>
+            
+            <div class="avatar-container" id="woman-container" data-category="woman">
+                <img src="woman_avatar.png" alt="Woman Avatar" class="avatar-image">
+                <div class="outfit-slot"></div>
+                <img src="wrong_sign.png" class="wrong-sign-img">
+                <p>Woman</p>
+            </div>
+
+            <div class="avatar-container" id="boy-container" data-category="boy">
+                <img src="boy_avatar.png" alt="Boy Avatar" class="avatar-image">
+                <div class="outfit-slot"></div>
+                <img src="wrong_sign.png" class="wrong-sign-img">
+                <p>Boy</p>
+            </div>
+
+            <div class="avatar-container" id="girl-container" data-category="girl">
+                <img src="girl_avatar.png" alt="Girl Avatar" class="avatar-image">
+                <div class="outfit-slot"></div>
+                <img src="wrong_sign.png" class="wrong-sign-img">
+                <p>Girl</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const categories = ['man', 'woman', 'boy', 'girl'];
+            const wrongSound = new Audio('wrong-sound.mp3');
+
+            // --- 1. GENERATE OUTFIT ITEMS IN THE WARDROBE ---
+            categories.forEach(category => {
+                const grid = document.querySelector(`.outfit-category h3:contains('${category.charAt(0).toUpperCase() + category.slice(1)}')`).nextElementSibling;
+                for (let i = 1; i <= 10; i++) {
+                    const outfitDiv = document.createElement('div');
+                    outfitDiv.classList.add('clothing-item');
+                    outfitDiv.id = `${category}-outfit-${i}`;
+                    outfitDiv.dataset.category = category;
+                    outfitDiv.draggable = true;
+                    // Use .png as default, you can change it to .jpg if needed
+                    outfitDiv.style.backgroundImage = `url('${category}_outfit${i}.png')`;
+                    grid.appendChild(outfitDiv);
+                }
+            });
+
+            // A helper for the querySelector above
+            // Source: https://stackoverflow.com/questions/298750/how-do-i-select-an-element-that-has-a-specific-text-with-jquery
+            // This is a pure JS implementation
+            document.querySelectorAll('h3').forEach(h3 => {
+                if(h3.textContent.toLowerCase().includes("man's")){ h3.nextElementSibling.id = 'man-grid';}
+                if(h3.textContent.toLowerCase().includes("woman's")){ h3.nextElementSibling.id = 'woman-grid';}
+                if(h3.textContent.toLowerCase().includes("boy's")){ h3.nextElementSibling.id = 'boy-grid';}
+                if(h3.textContent.toLowerCase().includes("girl's")){ h3.nextElementSibling.id = 'girl-grid';}
+            });
+
+
+            // --- 2. SETUP DRAG AND DROP LOGIC ---
+            const clothingItems = document.querySelectorAll('.clothing-item');
+            const avatarContainers = document.querySelectorAll('.avatar-container');
+
+            // Add drag event listeners to all clothing items
+            clothingItems.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', e.target.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+            });
+
+            // Add drop event listeners to all avatar containers
+            avatarContainers.forEach(container => {
+                container.addEventListener('dragover', (e) => {
+                    e.preventDefault(); // This is essential to allow dropping
+                    container.classList.add('over');
+                });
+                
+                container.addEventListener('dragleave', () => {
+                    container.classList.remove('over');
+                });
+
+                container.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    container.classList.remove('over');
+
+                    const itemId = e.dataTransfer.getData('text/plain');
+                    const draggedItem = document.getElementById(itemId);
+
+                    if (!draggedItem) return;
+
+                    const itemCategory = draggedItem.dataset.category;
+                    const avatarCategory = container.dataset.category;
+
+                    // --- THE CORE MATCHING LOGIC ---
+                    if (itemCategory === avatarCategory) {
+                        // **SUCCESS!** The categories match.
+                        const outfitSlot = container.querySelector('.outfit-slot');
+                        outfitSlot.style.backgroundImage = draggedItem.style.backgroundImage;
+                    } else {
+                        // **FAILURE!** The categories do not match.
+                        const wrongSign = container.querySelector('.wrong-sign-img');
+                        
+                        // Play sound
+                        wrongSound.currentTime = 0; // Rewind to start in case it's already playing
+                        wrongSound.play();
+
+                        // Show sign
+                        wrongSign.classList.add('show');
+                        
+                        // Hide the sign after 1.5 seconds
+                        setTimeout(() => {
+                            wrongSign.classList.remove('show');
+                        }, 1500);
+                    }
+                });
+            });
+
+            // Polyfill for ':contains' selector used for simplicity in wardrobe generation
+            if (!CSS.supports('selector(:contains(text))')) {
+                document.querySelectorAll('h3').forEach(h3 => {
+                    const text = h3.textContent.toLowerCase();
+                    if (text.includes("man's")) h3.nextElementSibling.id = 'man-grid';
+                    if (text.includes("woman's")) h3.nextElementSibling.id = 'woman-grid';
+                    if (text.includes("boy's")) h3.nextElementSibling.id = 'boy-grid';
+                    if (text.includes("girl's")) h3.nextElementSibling.id = 'girl-grid';
+                });
+                const categories = ['man', 'woman', 'boy', 'girl'];
+                categories.forEach(category => {
+                    const grid = document.getElementById(`${category}-grid`);
+                    grid.innerHTML = ''; // Clear grid before regenerating
+                    for (let i = 1; i <= 10; i++) {
+                        const outfitDiv = document.createElement('div');
+                        outfitDiv.classList.add('clothing-item');
+                        outfitDiv.id = `${category}-outfit-${i}`;
+                        outfitDiv.dataset.category = category;
+                        outfitDiv.draggable = true;
+                        outfitDiv.style.backgroundImage = `url('${category}_outfit${i}.png')`;
+                        grid.appendChild(outfitDiv);
+                    }
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>
